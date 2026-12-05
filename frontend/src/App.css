@@ -1,7 +1,4 @@
 
-/* ==============================
-   INVENTORY PRO DASHBOARD
-================================ */
 
 .app-layout {
   min-height: 100vh;
@@ -2307,4 +2304,16 @@
   .receipt-buttons {
     flex-direction: column;
   }
+}
+
+/* Make dashboard and report numbers black */
+.stat-card h2,
+.products-summary strong,
+.pos-total-row strong,
+.report-stat h2,
+.reports-best-values strong,
+.reports-health-row strong,
+.reports-health-total,
+.receipt-total strong {
+  color: #20242c !important;
 }
