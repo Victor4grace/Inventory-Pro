@@ -1,9 +1,9 @@
-import { useState } from "react";
-import axios from "axios";
-import { Link, useNavigate } from "react-router-dom";
-import { Package } from "lucide-react";
 
-const API = import.meta.env.VITE_API_URL;
+import { useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { Package, Eye, EyeOff } from "lucide-react";
+import api from "../api/api";
+import "./Register.css";
 
 export default function Register({ onLogin }) {
   const [form, setForm] = useState({
@@ -12,12 +12,18 @@ export default function Register({ onLogin }) {
     password: "",
     shopName: ""
   });
+
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
+
   const navigate = useNavigate();
 
   function handleChange(event) {
-    setForm({ ...form, [event.target.name]: event.target.value });
+    setForm({
+      ...form,
+      [event.target.name]: event.target.value
+    });
   }
 
   async function handleSubmit(event) {
@@ -26,85 +32,141 @@ export default function Register({ onLogin }) {
     setLoading(true);
 
     try {
-      const response = await axios.post(`${API}/auth/register`, form);
+      const response = await api.post("/auth/register", form);
+
       onLogin(response.data);
       navigate("/");
     } catch (err) {
-      setError(err.response?.data?.message || "Unable to create account.");
+      console.error("Registration error:", err);
+
+      setError(
+        err.response?.data?.message ||
+        "Unable to create account. Please try again."
+      );
     } finally {
       setLoading(false);
     }
   }
 
   return (
-    <main className="auth-page">
-      <section className="auth-card">
-        <div className="auth-brand">
-          <span className="brand-icon"><Package size={26} /></span>
-          <span>Inventory<span className="orange">Pro</span></span>
+    <main className="register-page">
+      <div className="register-brand">
+        <span className="register-brand-icon">
+          <Package size={27} />
+        </span>
+
+        <span className="register-brand-name">
+          Inventory<span>Pro</span>
+        </span>
+      </div>
+
+      <section className="register-card">
+        <div className="register-heading">
+          <h1>Create your account</h1>
+          <p>
+            Set up your shop and start managing your inventory.
+          </p>
         </div>
 
-        <h1>Create your account</h1>
-        <p className="auth-subtitle">Set up your shop and get started.</p>
-
-        {error && <div className="auth-error">{error}</div>}
+        {error && (
+          <div className="register-error">
+            {error}
+          </div>
+        )}
 
         <form onSubmit={handleSubmit}>
-          <label htmlFor="name">Full name</label>
-          <input
-            id="name"
-            name="name"
-            placeholder="Your full name"
-            value={form.name}
-            onChange={handleChange}
-            autoComplete="name"
-            required
-          />
+          <div className="register-field">
+            <label htmlFor="name">Full name</label>
+            <input
+              id="name"
+              name="name"
+              type="text"
+              placeholder="Enter your full name"
+              value={form.name}
+              onChange={handleChange}
+              autoComplete="name"
+              required
+            />
+          </div>
 
-          <label htmlFor="shopName">Shop name</label>
-          <input
-            id="shopName"
-            name="shopName"
-            placeholder="Your business name"
-            value={form.shopName}
-            onChange={handleChange}
-            required
-          />
+          <div className="register-field">
+            <label htmlFor="shopName">Shop name</label>
+            <input
+              id="shopName"
+              name="shopName"
+              type="text"
+              placeholder="Enter your business name"
+              value={form.shopName}
+              onChange={handleChange}
+              required
+            />
+          </div>
 
-          <label htmlFor="registerEmail">Email address</label>
-          <input
-            id="registerEmail"
-            name="email"
-            type="email"
-            placeholder="you@example.com"
-            value={form.email}
-            onChange={handleChange}
-            autoComplete="email"
-            required
-          />
+          <div className="register-field">
+            <label htmlFor="registerEmail">Email address</label>
+            <input
+              id="registerEmail"
+              name="email"
+              type="email"
+              placeholder="you@example.com"
+              value={form.email}
+              onChange={handleChange}
+              autoComplete="email"
+              required
+            />
+          </div>
 
-          <label htmlFor="registerPassword">Password</label>
-          <input
-            id="registerPassword"
-            name="password"
-            type="password"
-            placeholder="At least 8 characters"
-            value={form.password}
-            onChange={handleChange}
-            autoComplete="new-password"
-            minLength={8}
-            required
-          />
+          <div className="register-field">
+            <label htmlFor="registerPassword">Password</label>
 
-          <button className="auth-submit" disabled={loading}>
+            <div className="register-password">
+              <input
+                id="registerPassword"
+                name="password"
+                type={showPassword ? "text" : "password"}
+                placeholder="At least 8 characters"
+                value={form.password}
+                onChange={handleChange}
+                autoComplete="new-password"
+                minLength={8}
+                required
+              />
+
+              <button
+                type="button"
+                className="register-eye"
+                onClick={() => setShowPassword(!showPassword)}
+                aria-label={
+                  showPassword ? "Hide password" : "Show password"
+                }
+              >
+                {showPassword ? (
+                  <EyeOff size={19} />
+                ) : (
+                  <Eye size={19} />
+                )}
+              </button>
+            </div>
+          </div>
+
+          <button
+            type="submit"
+            className="register-submit"
+            disabled={loading}
+          >
             {loading ? "Creating account..." : "Create account"}
           </button>
         </form>
 
-        <p className="auth-footer">
-          Already registered? <Link to="/login">Sign in</Link>
-        </p>
+        <div className="register-footer">
+          Already registered?
+          <Link to="/login">Sign in</Link>
+        </div>
       </section>
+
+      <p className="register-copyright">
+        InventoryPro &copy; {new Date().getFullYear()}
+      </p>
     </main>
   );
 }
